@@ -5,6 +5,7 @@ import RegionFilter from './components/RegionFilter';
 import CountryList from './components/CountryList';
 import SubregionFilter from './components/SubregionFilter';
 import { ApiError, apiRequest } from './utils/apiHandler';
+import PopulationSort from './components/PopulationSort';
 
 const App = () => {
   
@@ -14,6 +15,7 @@ const App = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedRegion, setSelectedRegion] = useState('');
     const [selectedSubregion, setSelectedSubregion] = useState('');
+    const [sortPopulation, setSortPopulation] = useState('');
   
   const fetchCountries = async () => {
     try{
@@ -50,6 +52,12 @@ const App = () => {
 
   useEffect(() => {fetchCountries()}, []);
 
+  const filteredCountries = countries.filter((country) =>
+    country.name.common.toLowerCase().includes(searchQuery.toLowerCase()) && 
+    (!selectedRegion || country.region.toLowerCase() === selectedRegion.toLowerCase()) && 
+    (!selectedSubregion || country.subregion === selectedSubregion)
+  );
+
   const availableSubregions = [
     ...new Set(
         countries.filter((country) => country.region.toLowerCase() === selectedRegion.toLowerCase())
@@ -58,11 +66,17 @@ const App = () => {
     )
   ];
 
-  const filteredCountries = countries.filter((country) =>
-    country.name.common.toLowerCase().includes(searchQuery.toLowerCase()) && 
-    (!selectedRegion || country.region.toLowerCase() === selectedRegion.toLowerCase()) && 
-    (!selectedSubregion || country.subregion === selectedSubregion)
-  );
+  const sortedCountries = [...filteredCountries].sort((a, b) => {
+    if (sortPopulation === 'asc') {
+        return a.population - b.population;
+    }
+
+    if (sortPopulation === 'desc') {
+        return b.population - a.population;
+    }
+
+    return 0;
+});
   
   return (
     <>
@@ -92,6 +106,11 @@ const App = () => {
             />
         )}
 
+        <PopulationSort 
+            sortPopulation={sortPopulation}
+            setSortPopulation={setSortPopulation}
+        />
+
         {loading ? (
             // Show loading message
             <p>Loading...</p>
@@ -100,7 +119,7 @@ const App = () => {
             <p>{error}</p>
         ) : (
             // Show CountryList
-            <CountryList countries={filteredCountries}/>
+            <CountryList countries={sortedCountries}/>
         )}
       </div>
     </>
