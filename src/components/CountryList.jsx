@@ -1,12 +1,11 @@
 import React from 'react'
-import CountryCard from './CountryCard'
-import { v4 as uuid4 } from 'uuid'
+import CountryCard from './CountryCard';
 
 const CountryList = ({countries}) => {
   return (
-    <div>
+    <div className='grid grid-cols-3 gap-10'>
       {countries.map((country) => (
-        <CountryCard key={uuid4()} country={country}/>
+        <CountryCard key={country.cca3} country={country}/>
       ))}
     </div>
   )
