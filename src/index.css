@@ -18,4 +18,9 @@
 
 body{
     background: var(--color-light-background);
+    margin: 0;
+}
+
+.dark body{
+    background: var(--color-very-dark-blue);
 }

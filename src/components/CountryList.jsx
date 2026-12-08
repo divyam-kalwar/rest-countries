@@ -3,7 +3,7 @@ import CountryCard from './CountryCard';
 
 const CountryList = ({countries}) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 p-4 lg:px-8">
       {countries.map((country) => (
         <CountryCard key={country.cca3} country={country}/>
       ))}
