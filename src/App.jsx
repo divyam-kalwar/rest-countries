@@ -3,6 +3,7 @@ import Header from './components/Header';
 import SearchBar from './components/SearchBar';
 import RegionFilter from './components/RegionFilter';
 import CountryList from './components/CountryList';
+import SubregionFilter from './components/SubregionFilter';
 import { ApiError, apiRequest } from './utils/apiHandler';
 
 const App = () => {
@@ -10,6 +11,9 @@ const App = () => {
     const [countries, setCountries] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedRegion, setSelectedRegion] = useState('');
+    const [selectedSubregion, setSelectedSubregion] = useState('');
   
   const fetchCountries = async () => {
     try{
@@ -46,12 +50,48 @@ const App = () => {
 
   useEffect(() => {fetchCountries()}, []);
 
+  const availableSubregions = [
+    ...new Set(
+        countries.filter((country) => country.region.toLowerCase() === selectedRegion.toLowerCase())
+        .map((country) => (country.subregion))
+        .filter(Boolean)
+    )
+  ];
+
+  const filteredCountries = countries.filter((country) =>
+    country.name.common.toLowerCase().includes(searchQuery.toLowerCase()) && 
+    (!selectedRegion || country.region.toLowerCase() === selectedRegion.toLowerCase()) && 
+    (!selectedSubregion || country.subregion === selectedSubregion)
+  );
+  
   return (
     <>
       <div>
         <Header />
-        <SearchBar />
-        <RegionFilter />
+
+        <SearchBar 
+          searchQuery={searchQuery} 
+          setSearchQuery={setSearchQuery}
+        />
+
+        <RegionFilter 
+          selectedRegion={selectedRegion} 
+          setSelectedRegion={(region) => 
+            {
+              setSelectedRegion(region);
+              setSelectedSubregion('');
+            }
+          }
+        />
+
+        {selectedRegion && (
+            <SubregionFilter
+                selectedSubregion={selectedSubregion}
+                setSelectedSubregion={setSelectedSubregion}
+                availableSubregions={availableSubregions}
+            />
+        )}
+
         {loading ? (
             // Show loading message
             <p>Loading...</p>
@@ -60,7 +100,7 @@ const App = () => {
             <p>{error}</p>
         ) : (
             // Show CountryList
-            <CountryList countries={countries}/>
+            <CountryList countries={filteredCountries}/>
         )}
       </div>
     </>
