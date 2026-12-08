@@ -1,58 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import { useState, useContext} from 'react';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import RegionFilter from '../components/RegionFilter';
 import CountryList from '../components/CountryList';
 import SubregionFilter from '../components/SubregionFilter';
-import { ApiError, apiRequest } from '../utils/apiHandler';
 import PopulationSort from '../components/PopulationSort';
 import AreaSort from '../components/AreaSort';
+import { CountryContext } from '../context/CountryContext';
 
 const HomePage = () => {
-    const [countries, setCountries] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    const {countries, loading, error} = useContext(CountryContext);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedRegion, setSelectedRegion] = useState('');
     const [selectedSubregion, setSelectedSubregion] = useState('');
     const [sortPopulation, setSortPopulation] = useState('');
     const [sortArea, setSortArea] = useState('');
-  
-  const fetchCountries = async () => {
-    try{
-      setLoading(true);
-      setError(null);
-
-      const country = await apiRequest(
-        'https://restcountries.conventus.de/v3.1/all?fields=name,tld,currencies,capital,region,subregion,languages,borders,flags,population'
-      );
-
-      const cca3_area = await apiRequest(
-        'https://restcountries.conventus.de/v3.1/all?fields=cca3,area'
-      );
-
-      const data = country.map((item, index) => {
-        return {
-          ...item,
-          cca3: cca3_area[index].cca3,
-          area: cca3_area[index].area
-        }
-      });
-
-      setCountries(data);
-    } catch(e) {
-      if (e instanceof ApiError){
-        setError(e.message);
-        console.error(e.statusCode, e.message);
-      } else {
-        setError('Something went wrong');
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {fetchCountries()}, []);
 
   const filteredCountries = countries.filter((country) =>
     country.name.common.toLowerCase().includes(searchQuery.toLowerCase()) && 

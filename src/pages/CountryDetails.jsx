@@ -1,52 +1,67 @@
-import { useParams } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { apiRequest, ApiError } from "../utils/apiHandler";
+import { useNavigate, useParams } from "react-router-dom";
+import { useState, useContext } from "react";
+import { CountryContext } from "../context/CountryContext";
 
 const CountryDetails = () => {
     const { code } = useParams();
-    const [country, setCountry] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-    
-    const fetchCountry = async () => {
-        try{
-            setLoading(true);
-            setError(null);
+    const { countries, loading, error } = useContext(CountryContext); 
 
-            const data = await apiRequest(`https://restcountries.conventus.de/v3.1/alpha/${code}`);
+    const navigate = useNavigate();
+    const selectedCountry = countries.find(
+        (item) => item.cca3 === code
+    );
 
-            setCountry(data[0]);
-        } catch(e) {
-            if (e instanceof ApiError){
-            setError(e.message);
-            console.error(e.statusCode, e.message);
-            } else {
-            setError('Something went wrong');
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-    
-    useEffect(() => {
-        fetchCountry()
-    }, [code]);
+    // const displayCountry = selectedCountry || fallbackCountry;
 
     return (
         <div>
+            <button
+                onClick={() => navigate(-1)}
+            >Back</button>
             {loading ? (
                 <p>Loading country details...</p>
             ) : error ? (
                 <p>{error}</p>
-            ) : country ? (
+            ) : selectedCountry ? (
                 <div>
-                    <img src={country.flags.png} alt={country.flags.alt} />
-                    <h1>{country.name.common}</h1>
-                    <p>Population: {country.population.toLocaleString()}</p>
-                    <p>Region: {country.region}</p>
-                    <p>Capital: {country.capital?.join(', ') || '-'}</p>
+                    <img src={selectedCountry.flags.png} alt={selectedCountry.flags.alt} />
+
+                    <h1>{selectedCountry.name.common}</h1>
+
+                    <p>Native Name: {Object.values(selectedCountry.name.nativeName ?? {}).map(item => item.common).join(', ')}</p>
+
+                    <p>Population: {selectedCountry.population.toLocaleString()}</p>
+
+                    <p>Region: {selectedCountry.region}</p>
+
+                    <p>SubRegion: {selectedCountry.subregion}</p>
+
+                    <p>Capital: {selectedCountry.capital?.join(', ') || '-'}</p>
+
+                    <p>Top Level Domain: {selectedCountry.tld?.join(', ')}</p>
+
+                    <p>Currencies: {Object.values(selectedCountry.currencies ?? {}).map(item => item.name).join(', ')}</p>
+
+                    <p>Languages: {Object.values(selectedCountry.languages ?? {}).join(', ')}</p>
+
+                    {selectedCountry.borders?.map((borderCode) => {
+                        const borderCountry = countries.find(
+                            (item) => item.cca3 === borderCode
+                        );
+
+                        return (
+                        <button 
+                            key={borderCode}
+                            onClick={() => navigate(`/country/${borderCode}`)}
+                        >
+                            {borderCountry?.name.common ?? borderCode}
+                        </button>
+                    );
+                })}
                 </div>
-            ) : null}
+            ) : (
+                <p>Country not found.</p>
+            )}
         </div>
     )
 }
